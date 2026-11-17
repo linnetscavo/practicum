@@ -36,3 +36,68 @@ def inspect_data(frame, departments=None, min_chars=20):
                 department_counts=clean.department.value_counts(dropna=False),
                 text_lengths=combined.str.len().describe(),
                 department_dictionary_checked=departments is not None)
+
+
+def load_departments(path):
+    """Явно переданный согласованный справочник из JSON."""
+    import json
+    from pathlib import Path
+
+    value = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    if isinstance(value, dict):
+        value = value.get("departments")
+    if not isinstance(value, list) or not value or any(not isinstance(v, str) or not v.strip() for v in value):
+        raise ValueError("JSON должен содержать непустой список строк departments либо сам список")
+    return value
+
+
+def main():
+    import argparse
+    import hashlib
+    import json
+    from pathlib import Path
+    import tempfile
+    from triage import read_csv
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("--departments-json", type=Path)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--min-chars", type=int, default=20)
+    args = parser.parse_args()
+    if args.min_chars < 2:
+        parser.error("Порог короткого текста должен быть не менее 2")
+    if args.out.exists():
+        parser.error("Каталог результата уже существует; укажите новый --out")
+    try:
+        source_hash = hashlib.sha256(args.csv.read_bytes()).hexdigest()
+        frame = read_csv(args.csv)
+        departments = load_departments(args.departments_json) if args.departments_json else None
+        report = inspect_data(frame, departments, args.min_chars)
+        marked = "data_origin" in frame and frame.data_origin.eq("SYNTHETIC").all() and len(frame) > 0
+        summary = dict(mode="SYNTHETIC" if marked else "UNCONFIRMED", rows=len(frame),
+                       columns=list(frame.columns), sha256=source_hash,
+                       checks={key: int(value) for key, value in report["counts"].items()},
+                       department_dictionary_checked=departments is not None,
+                       min_chars=args.min_chars, rows_modified=0)
+        summary["review_required"] = bool(report["counts"].sum() or departments is None or len(frame) == 0)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
+            staged = Path(tmp) / "report"
+            staged.mkdir()
+            for key in ["fields", "counts", "priority_counts", "department_counts", "text_lengths"]:
+                report[key].to_csv(staged / f"{key}.csv", encoding="utf-8-sig")
+            report["issues"].to_csv(staged / "issues.csv", index=False, encoding="utf-8-sig")
+            (staged / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+            if source_hash != hashlib.sha256(args.csv.read_bytes()).hexdigest():
+                raise ValueError("Источник изменился во время проверки; повторите на фиксированной копии")
+            staged.rename(args.out)
+        print(summary["mode"], "· строк", len(frame), "· отчёт", args.out)
+        print("Требуется разбор" if summary["review_required"] else "Первичные проверки пройдены")
+        return 2 if summary["review_required"] else 0
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Проверка не выполнена: {error}\n")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
