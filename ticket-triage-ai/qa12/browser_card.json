@@ -1,0 +1,21 @@
+{
+  "id": 14,
+  "subject": "Пароль",
+  "text": "Сменить пароль",
+  "prediction": {
+    "model_version": "synthetic-integrated-v1",
+    "mode": "SYNTHETIC",
+    "scores": {
+      "department": 0.2388090585200634,
+      "priority": 0.5411679308090364
+    },
+    "department": "Учебная доставка",
+    "priority": "стандартный"
+  },
+  "decision": {
+    "department": "Учебная доставка",
+    "priority": "критический",
+    "author": "QA",
+    "saved_at": "2026-12-15T17:17:11.875449+00:00"
+  }
+}

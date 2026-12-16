@@ -1,0 +1,26 @@
+{
+  "inputs": {
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\data\\processed\\integration-splits\\train.csv": "01fa1856e0486ecd8175d1d91db419fe011ae808a53c2d6ab02df91646aecd97",
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\data\\processed\\integration-splits\\validation.csv": "58205ab07e196d650a2411ba3a5ff76f7912bf42b607fd217b2011cb772e19b1",
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\data\\processed\\integration-splits\\test.csv": "90afa862693bc5b523d0416983b073274b795f4be52b511413393e4b692021ef",
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\data\\synthetic\\split_manifest.json": "fc7c6c923af6122d592c6eee5063f49ea2898f78139bb4068204cb3c7ed939ce",
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\models\\department.joblib": "01a4b915040101b703d2155f16850b9a6fea1ee41dcfe6b03ffdc2662d770524",
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\models\\priority.joblib": "f3bd56f685a484eff143d53b1aaf8993dec65aaba6f311760f9813653be3ce6f",
+    "C:\\Users\\HOME\\Documents\\Codex\\2026-11-10\\referenced-chatgpt-conversation-this-is-an\\outputs\\ticket-triage-ai\\models\\metadata.json": "4db4582805f1816870e68bccf4c835959d1da75cd2a0469b78f8af6d3ad72ea5"
+  },
+  "outputs": {
+    "alarms.csv": "8b7fbc26999d9bb0b1199ed49714600d87563be9a07887c90ffb6e6fe54a37eb",
+    "errors.md": "85fe5f3319bfd71eb138619ff647c4385843fd683e8928946ea472efaa287131",
+    "metrics.csv": "24325cf1dc7019b9d2fc5d290ab8ff3a56d497ea264e426246af3fe7f27070ff",
+    "missed.csv": "8b7fbc26999d9bb0b1199ed49714600d87563be9a07887c90ffb6e6fe54a37eb",
+    "predictions_test.csv": "bec9002142bc572e629ce81e943451253643ed2ef52903d70e9d2c48ed2b844c",
+    "priority_matrix.csv": "8613436e3fc6e5a766c143c67c9d703eb8a0eb5fdc4f1ae99c281ec6128a3c3e",
+    "stability.csv": "ea4b55196e2192109ea5244aa1ca3c8378c405f51789a2e6d4c87fc34e8fa19d",
+    "summary.json": "868e88da1085ae6962b592e20f082dcc7cea99c5dad6e5e84a46bc0320f062ed",
+    "wrong_team.csv": "8b7fbc26999d9bb0b1199ed49714600d87563be9a07887c90ffb6e6fe54a37eb",
+    "release\\control.json": "ae1288ce1eda357747007125ab00dda060421c9e26f5ca6d995d20c2f8dc3bb6",
+    "release\\department.joblib": "01a4b915040101b703d2155f16850b9a6fea1ee41dcfe6b03ffdc2662d770524",
+    "release\\metadata.json": "4db4582805f1816870e68bccf4c835959d1da75cd2a0469b78f8af6d3ad72ea5",
+    "release\\priority.joblib": "f3bd56f685a484eff143d53b1aaf8993dec65aaba6f311760f9813653be3ce6f"
+  }
+}

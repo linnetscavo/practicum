@@ -1,0 +1,65 @@
+test_first_prediction_immutable (test_app.Application.test_first_prediction_immutable) ... ok
+test_invalid_requests_preserve_database (test_app.Application.test_invalid_requests_preserve_database) ... ok
+test_manual_decision_survives_model_recovery_and_restart (test_app.Application.test_manual_decision_survives_model_recovery_and_restart) ... ERROR:root:������� ���������� ��� ������ 1
+Traceback (most recent call last):
+  File "C:\Users\HOME\Documents\Codex\2026-11-10\referenced-chatgpt-conversation-this-is-an\work\fresh-checkout\ticket-triage-ai\app.py", line 113, in predict
+    raise RuntimeError("������ ���������")
+RuntimeError: ������ ���������
+ok
+test_missing_model_allows_manual_route (test_app.Application.test_missing_model_allows_manual_route) ... ERROR:root:������ ����������; ������ ���������� ������� ���������
+Traceback (most recent call last):
+  File "C:\Users\HOME\Documents\Codex\2026-11-10\referenced-chatgpt-conversation-this-is-an\work\fresh-checkout\ticket-triage-ai\app.py", line 49, in create_app
+    models, meta = load_models(folder)
+                   ~~~~~~~~~~~^^^^^^^^
+  File "C:\Users\HOME\Documents\Codex\2026-11-10\referenced-chatgpt-conversation-this-is-an\work\fresh-checkout\ticket-triage-ai\model_io.py", line 52, in load_models
+    if sha256(folder / name) != metadata["files"][name]:
+       ~~~~~~^^^^^^^^^^^^^^^
+  File "C:\Users\HOME\Documents\Codex\2026-11-10\referenced-chatgpt-conversation-this-is-an\work\fresh-checkout\ticket-triage-ai\model_io.py", line 16, in sha256
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                          ~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\HOME\anaconda3\Lib\pathlib\_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "C:\Users\HOME\anaconda3\Lib\pathlib\_local.py", line 537, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\HOME\\AppData\\Local\\Temp\\tmp3q9z5z46\\models\\priority.joblib'
+ERROR:root:������� ���������� ��� ������ 1
+Traceback (most recent call last):
+  File "C:\Users\HOME\Documents\Codex\2026-11-10\referenced-chatgpt-conversation-this-is-an\work\fresh-checkout\ticket-triage-ai\app.py", line 113, in predict
+    raise RuntimeError("������ ���������")
+RuntimeError: ������ ���������
+ok
+test_required_text (test_app.Application.test_required_text) ... ok
+test_full_dictionary_retained_for_missing_classes (test_class_catalog.ClassCatalog.test_full_dictionary_retained_for_missing_classes) ... ok
+test_unknown_labels_and_one_class_block_training (test_class_catalog.ClassCatalog.test_unknown_labels_and_one_class_block_training) ... ok
+test_blank_subject (test_contract.Contract.test_blank_subject) ... ok
+test_blank_text (test_contract.Contract.test_blank_text) ... ok
+test_create (test_contract.Contract.test_create) ... ok
+test_operator_edit (test_contract.Contract.test_operator_edit) ... ok
+test_outer_spaces (test_contract.Contract.test_outer_spaces) ... ok
+test_audit_reports_defects_without_mutation (test_data_checks.DataChecks.test_audit_reports_defects_without_mutation) ... ok
+test_generated_dataset (test_data_checks.DataChecks.test_generated_dataset) ... ok
+test_slide_headers_and_semicolon_preserve_ids (test_data_checks.DataChecks.test_slide_headers_and_semicolon_preserve_ids) ... ok
+test_synthetic_marker_prevents_real_acceptance (test_data_checks.DataChecks.test_synthetic_marker_prevents_real_acceptance) ... ok
+test_mode_uses_train_and_sorted_tie_break (test_frequency_baseline.FrequencyBaseline.test_mode_uses_train_and_sorted_tie_break) ... ok
+test_ids_and_cross_split_defects (test_input_checks.InputChecks.test_ids_and_cross_split_defects) ... ok
+test_training_and_operator_use_same_text_join (test_input_checks.InputChecks.test_training_and_operator_use_same_text_join) ... ok
+test_order_and_prediction_lengths (test_prediction_table.PredictionTable.test_order_and_prediction_lengths) ... ok
+test_evaluation_cache_and_input_fingerprints (test_quality13.QualityArithmetic.test_evaluation_cache_and_input_fingerprints) ... ok
+test_slide_expected_metrics_and_groups (test_quality13.QualityArithmetic.test_slide_expected_metrics_and_groups) ... ok
+test_cli_preserves_source_and_reports_defects (test_quality_workflow.QualityWorkflow.test_cli_preserves_source_and_reports_defects) ... ok
+test_missing_dictionary_cannot_pass_audit (test_quality_workflow.QualityWorkflow.test_missing_dictionary_cannot_pass_audit) ... ok
+test_preparation_logs_changes_and_preserves_critical (test_quality_workflow.QualityWorkflow.test_preparation_logs_changes_and_preserves_critical) ... ok
+test_end_to_end (test_smoke.Smoke.test_end_to_end) ... ok
+test_historical_sizes_on_synthetic_rows (test_smoke.Smoke.test_historical_sizes_on_synthetic_rows) ... ok
+test_legacy_priorities (test_smoke.Smoke.test_legacy_priorities) ... ok
+test_schema (test_smoke.Smoke.test_schema) ... ok
+test_slide_model_parameters_and_train_vocabulary (test_text_pipeline.TextPipeline.test_slide_model_parameters_and_train_vocabulary) ... ok
+test_final_test_requires_explicit_stage_confirmation (test_validation_stage.ValidationStage.test_final_test_requires_explicit_stage_confirmation) ... ok
+test_validation_training_runs_without_test_file (test_validation_stage.ValidationStage.test_validation_training_runs_without_test_file) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 8.316s
+
+OK

@@ -1,6 +1,6 @@
 """Проверка CSV до обучения без автоматического удаления строк."""
 import pandas as pd
-from triage import ALIASES, COLUMNS, PRIORITIES, normalize_priorities
+from triage import ALIASES, COLUMNS, PRIORITIES, normalize_priorities, text_keys, texts
 
 
 def inspect_data(frame, departments=None, min_chars=20):
@@ -9,8 +9,8 @@ def inspect_data(frame, departments=None, min_chars=20):
         raise ValueError(f"Проверьте однозначные столбцы {COLUMNS}")
     clean = data[COLUMNS].fillna("").astype(str).apply(lambda col: col.str.strip())
     clean.priority = normalize_priorities(clean.priority)
-    combined = (clean.subject + " " + clean.text).str.strip()
-    keys = combined.str.casefold().str.split().str.join(" ")
+    combined = texts(clean)
+    keys = text_keys(clean)
     flags = pd.DataFrame(index=data.index)
     flags["empty_id"] = clean.id.eq("")
     flags["duplicate_id"] = clean.id.duplicated(keep=False)

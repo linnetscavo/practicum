@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Диспетчер заявок</title>
+<style>
+:root{font-family:Inter,Segoe UI,sans-serif;color:#17233a;background:#f3f5f8;font-size:16px}
+*{box-sizing:border-box}body{margin:0}main{max-width:1060px;margin:36px auto;padding:0 24px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:20px}
+h1{font-size:30px;letter-spacing:-.7px;margin:0}h2{font-size:20px;margin-top:0}
+#environment{font-size:13px;color:#4f5c72}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+section{background:white;border:1px solid #dfe4ec;border-radius:12px;padding:24px}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 7px}
+input,textarea,select{width:100%;border:1px solid #b9c3d2;border-radius:6px;padding:11px;font:inherit;background:white}
+textarea{min-height:130px;resize:vertical}button{font:inherit;border:0;border-radius:6px;padding:11px 16px;cursor:pointer;background:#304ec2;color:white}
+button.secondary{color:#243b82;background:#eaf0fc}button:disabled{opacity:.5;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.lookup{display:flex;gap:8px;align-items:end}.lookup div{flex:1}.lookup input{min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;background:#f6f8fc;padding:14px;border-radius:6px;font:14px/1.6 Inter,Segoe UI,sans-serif}
+#message{position:sticky;bottom:10px;padding:13px 16px;background:#eaf0fc;border-radius:6px;min-height:46px}
+#message.error{background:#ffefeb;color:#91350f}.hint{font-size:13px;color:#546277;line-height:1.5}
+@media(max-width:740px){.grid{grid-template-columns:1fr}header{display:block}main{margin:20px auto;padding:0 14px}section{padding:18px}}
+</style></head>
+<body><main>
+<header><h1>Диспетчер заявок</h1><p id="environment">Подключение…</p></header>
+<div class="grid"><section>
+<h2>Заявка</h2>
+<div class="lookup"><div><label for="tid">Номер заявки</label><input id="tid" type="number" min="1"></div><button id="open" class="secondary">Открыть</button></div>
+<label for="subject">Тема</label><input id="subject" autocomplete="off">
+<label for="text">Текст</label><textarea id="text"></textarea>
+<div class="actions"><button id="create">Создать заявку</button><button id="predict" class="secondary">Получить прогноз</button></div>
+<p class="hint">Для новой заявки заполните оба поля. Сохранённую заявку можно открыть по номеру.</p>
+<h2 style="margin-top:28px">Рекомендация модели</h2><pre id="recommendation">Прогноза пока нет</pre>
+<p class="hint">Оценки модели требуют проверки диспетчером.</p>
+</section><section>
+<h2>Решение оператора</h2>
+<label for="department">Подразделение</label><select id="department"></select>
+<label for="priority">Приоритет</label><select id="priority"></select>
+<label for="author">Дежурный</label><input id="author" autocomplete="off">
+<div class="actions"><button id="save">Сохранить решение</button></div>
+<p class="hint">Подтвердите рекомендацию или выберите значения вручную. Ручное назначение доступно и при отказе модели.</p>
+<h2 style="margin-top:28px">Сохранённое решение</h2><pre id="decision">Решение пока не сохранено</pre>
+</section></div><p id="message" role="status" aria-live="polite">Заполните заявку или откройте её по номеру</p>
+</main><script src="/ui.js"></script></body></html>

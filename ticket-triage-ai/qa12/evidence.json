@@ -1,0 +1,97 @@
+{
+  "executor": "Codex, автоматизированный локальный прогон",
+  "model": "synthetic-integrated-v1",
+  "os": "Windows-10-10.0.19045-SP0",
+  "python": "3.13.5",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "base": "http://127.0.0.1:8013",
+  "request_mode": "последовательно, сервер прогрет предыдущими проверками",
+  "scenarios": {
+    "TC-02": {
+      "status": "пройден",
+      "counts": [
+        0,
+        1,
+        1
+      ],
+      "ticket_id": 1,
+      "invalid": {
+        "detail": "Заполните поле text"
+      }
+    },
+    "TC-03": {
+      "status": "пройден",
+      "card": {
+        "id": 1,
+        "subject": "Пароль",
+        "text": "Сменить пароль",
+        "prediction": {
+          "model_version": "synthetic-integrated-v1",
+          "mode": "SYNTHETIC",
+          "scores": {
+            "department": 0.2388090585200634,
+            "priority": 0.5411679308090364
+          },
+          "department": "Учебная доставка",
+          "priority": "стандартный"
+        },
+        "decision": {
+          "department": "Учебная доставка",
+          "priority": "низкий",
+          "author": "QA",
+          "saved_at": "2026-12-15T17:16:42.758506+00:00"
+        }
+      },
+      "browser_ticket_id": 14,
+      "browser_evidence": "browser_card.json, ../docs/operator-card.jpg",
+      "executor": "Codex через браузер"
+    },
+    "TC-04": {
+      "status": "пройден",
+      "before": {
+        "id": 2,
+        "subject": "Доступ",
+        "text": "Весь учебный отдел не может войти",
+        "prediction": null,
+        "decision": {
+          "department": "Учебная оплата",
+          "priority": "критический",
+          "author": "QA",
+          "saved_at": "2026-12-15T17:16:42.835917+00:00"
+        }
+      },
+      "after": {
+        "id": 2,
+        "subject": "Доступ",
+        "text": "Весь учебный отдел не может войти",
+        "prediction": {
+          "model_version": "synthetic-integrated-v1",
+          "mode": "SYNTHETIC",
+          "scores": {
+            "department": 0.9450054607260572,
+            "priority": 0.6379561714734787
+          },
+          "department": "Учебная IT-поддержка",
+          "priority": "стандартный"
+        },
+        "decision": {
+          "department": "Учебная оплата",
+          "priority": "критический",
+          "author": "QA",
+          "saved_at": "2026-12-15T17:16:42.835917+00:00"
+        }
+      }
+    },
+    "TC-05": {
+      "status": "пройден",
+      "requests": 10,
+      "first_seconds": 0.020500300015555695,
+      "max_seconds": 0.05663320000167005,
+      "violations": 0
+    },
+    "TC-01": {
+      "status": "пройден",
+      "evidence": "test_app.Application.test_required_text"
+    }
+  }
+}

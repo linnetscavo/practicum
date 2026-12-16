@@ -1,0 +1,8 @@
+{
+  "environment": "new venv, pinned 26 packages; fresh local git clone on same Windows host",
+  "checks": {
+    "dependencies": 0,
+    "contract": 0,
+    "full": 0
+  }
+}

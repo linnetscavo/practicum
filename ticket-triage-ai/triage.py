@@ -17,10 +17,12 @@ PRIORITIES = ["низкий", "стандартный", "высокий", "кр�
 TASKS = ["department", "priority"]
 COLUMNS = ["id", "subject", "text", *TASKS]
 ALIASES = dict(zip(["ID", "тема", "текст", "ответственное подразделение", "приоритет"], COLUMNS))
+ALIASES.update({"Тема": "subject", "Текст": "text", "Подразделение": "department",
+                "Приоритет": "priority", "подразделение": "department"})
 
 
-def read_csv(path):
-    return pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+def read_csv(path, sep=","):
+    return pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False, encoding="utf-8-sig")
 
 
 def normalize_priorities(values):
@@ -40,20 +42,90 @@ def is_synthetic(frame):
     return bool(markers.all() and len(data))
 
 
-def validate(frame):
+def texts(frame):
+    """Одинаковая подготовка темы и текста для обучения и прогноза."""
+    subject = frame.subject.fillna("").astype(str).str.strip()
+    body = frame.text.fillna("").astype(str).str.strip()
+    return (subject + " " + body).str.strip()
+
+
+def text_keys(frame):
+    return texts(frame).str.casefold().str.split().str.join(" ")
+
+
+def validate(frame, require_all_classes=True):
     frame = frame.rename(columns=ALIASES)
+    if frame.empty:
+        raise ValueError("Выборка пуста")
     if frame.columns.has_duplicates or set(COLUMNS) - set(frame.columns):
         raise ValueError(f"Нужны однозначные столбцы {COLUMNS}")
     data = frame[COLUMNS].fillna("").astype(str).apply(lambda col: col.str.strip())
     if (data[["id", *TASKS]] == "").any().any() or data.id.duplicated().any():
         raise ValueError("Проверьте пустые ID, метки и повторяющиеся ID")
-    data["x"] = (data.subject + " " + data.text).str.strip()
+    data["x"] = texts(data)
     if data.x.eq("").any():
         raise ValueError("Тема и текст одновременно пусты")
     data.priority = normalize_priorities(data.priority)
-    if set(data.priority) != set(PRIORITIES) or data.department.nunique() < 2:
+    if set(data.priority) - set(PRIORITIES):
+        raise ValueError("Неизвестный приоритет")
+    if require_all_classes and (set(data.priority) != set(PRIORITIES) or data.department.nunique() < 2):
         raise ValueError("Нужны все четыре допустимых приоритета и минимум два подразделения")
     return data.sort_values("id").set_index("id")
+
+
+def validate_pair(train_frame, validation_frame):
+    train = validate(train_frame, require_all_classes=False)
+    val = validate(validation_frame, require_all_classes=False)
+    # Сохраняем порядок исходных строк для позиционных массивов прогнозов.
+    train_ids = train_frame.rename(columns=ALIASES).id.astype(str).str.strip()
+    val_ids = validation_frame.rename(columns=ALIASES).id.astype(str).str.strip()
+    train, val = train.loc[train_ids], val.loc[val_ids]
+    if set(train.index) & set(val.index):
+        raise ValueError("ID train и validation пересекаются")
+    matches = len(set(text_keys(train)) & set(text_keys(val)))
+    if matches:
+        raise ValueError(f"Совпавшие тексты между train и validation: {matches}. Проверьте источник и разбиение")
+    return train, val
+
+
+def prediction_table(validation, predictions):
+    """Правильные метки и четыре прогноза в порядке validation ID."""
+    expected = [(task, method) for task in TASKS for method in ["freq", "text"]]
+    if set(predictions) != set(expected):
+        raise ValueError("Нужны четыре массива прогнозов: freq/text для каждой цели")
+    result = validation.reset_index()[["id", *TASKS]].copy()
+    for task, method in expected:
+        values = predictions[task, method]
+        if len(values) != len(result):
+            raise ValueError(f"Число прогнозов {task}_{method} не равно размеру validation")
+        result[f"{task}_{method}"] = list(values)
+    return result
+
+
+def check_classes(train, val, classes):
+    """Контроль независимого справочника и распределений до расчёта метрик."""
+    if not isinstance(classes, dict) or set(classes) != set(TASKS):
+        raise ValueError("Нужны явные справочники department и priority")
+    counts = {}
+    for task in TASKS:
+        labels = classes[task]
+        if not isinstance(labels, list) or len(labels) < 2 or any(not isinstance(v, str) or not v.strip() for v in labels):
+            raise ValueError(f"Некорректный справочник {task}")
+        if len(labels) != len(set(labels)) or any(v != v.strip() for v in labels):
+            raise ValueError(f"Дубли или крайние пробелы в справочнике {task}")
+        for name, part in [("train", train), ("validation", val)]:
+            unknown = set(part[task]) - set(labels)
+            if unknown:
+                raise ValueError(f"{name}: метки {task} вне справочника: {sorted(unknown)}")
+        if train[task].nunique() < 2:
+            raise ValueError(f"train: для {task} нужен минимум два класса")
+        counts[task] = pd.DataFrame({
+            "train": train[task].value_counts().reindex(labels, fill_value=0),
+            "validation": val[task].value_counts().reindex(labels, fill_value=0),
+        }).rename_axis("class")
+    if len(classes["priority"]) != 4 or set(classes["priority"]) != set(PRIORITIES):
+        raise ValueError("Справочник приоритетов должен содержать четыре согласованные метки")
+    return counts
 
 
 def synthetic():
@@ -90,7 +162,7 @@ def split(data, demo, test_ids=None):
             raise ValueError("Невозможно оценить recall: нет критических заявок")
     seen = set()
     for part in [train, val, test]:
-        keys = set(part.x.str.casefold().str.split().str.join(" "))
+        keys = set(text_keys(part))
         if seen & keys:
             raise ValueError("Повтор текста между выборками: проверьте дубли до эксперимента")
         seen.update(keys)
@@ -105,11 +177,42 @@ def score(model, part, task, labels):
     matrix = pd.DataFrame(confusion_matrix(truth, pred, labels=labels), index=labels, columns=labels)
     if task == "priority":
         crit = matrix.loc["критический"]
-        metrics["critical_recall"] = float(crit["критический"] / crit.sum())
+        metrics["critical_recall"] = float(crit["критический"] / crit.sum()) if crit.sum() else None
     return metrics, matrix, pred
 
 
-def experiment(frame, out, demo=False, test_ids=None):
+def fit_frequency_model(x, y):
+    """Мода train с явным выбором первой отсортированной метки при равенстве."""
+    label = y.mode().iloc[0]
+    return DummyClassifier(strategy="constant", constant=label).fit(x.to_frame(), y)
+
+
+def make_model(weight=None):
+    return make_pipeline(TfidfVectorizer(), LogisticRegression(
+        max_iter=500, class_weight=weight, random_state=SEED))
+
+
+def fit_baselines(train, val, classes=None):
+    models, labels, candidates, chosen = {}, {}, [], {}
+    for task in TASKS:
+        if classes is not None:
+            labels[task] = list(classes[task])
+        else:
+            labels[task] = PRIORITIES if task == "priority" else sorted(train[task].unique())
+        dummy = fit_frequency_model(train.x, train[task])
+        model = make_model()
+        model.fit(train.x, train[task])
+        metrics, _, _ = score(model, val, task, labels[task])
+        candidates.append(dict(task=task, C=1.0, **metrics))
+        chosen[task], models[task] = 1.0, model
+        models["dummy_" + task] = dummy
+    return models, labels, candidates, chosen
+
+
+def experiment(frame, out, demo=False, test_ids=None, allow_final_test=False):
+    """Полная оценка для этапа №13. Текущий этап использует train_validation.py."""
+    if not allow_final_test:
+        raise ValueError("Финальная оценка отложена до №13. Сейчас запустите train_validation.py")
     data = validate(frame)
     demo = demo or is_synthetic(frame)
     train, val, test = split(data, demo, test_ids)
@@ -118,21 +221,7 @@ def experiment(frame, out, demo=False, test_ids=None):
     pd.concat([pd.Series(name, index=part.index, name="split")
                for name, part in zip(["train", "validation", "test"], [train, val, test])]).to_csv(out / "split.csv")
     data.loc[train.index, TASKS].apply(pd.Series.value_counts).fillna(0).to_csv(out / "train_counts.csv")
-    models, labels, candidates, chosen = {}, {}, [], {}
-    for task in TASKS:
-        labels[task] = PRIORITIES if task == "priority" else sorted(train[task].unique())
-        dummy = DummyClassifier(strategy="most_frequent").fit(train.x, train[task])
-        best = None
-        for c in [0.5, 2.0]:
-            model = make_pipeline(TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True),
-                                  LogisticRegression(C=c, max_iter=1000, random_state=SEED))
-            model.fit(train.x, train[task])
-            metrics, _, _ = score(model, val, task, labels[task])
-            candidates.append(dict(task=task, C=c, **metrics))
-            rank = (metrics["macro_f1"], metrics.get("critical_recall", 0))
-            if best is None or rank > best:
-                best, chosen[task], models[task] = rank, c, model
-        models["dummy_" + task] = dummy
+    models, labels, candidates, chosen = fit_baselines(train, val)
     pd.DataFrame(candidates).to_csv(out / "validation.csv", index=False)
     scores = []
     for task in TASKS:

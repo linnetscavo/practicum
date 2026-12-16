@@ -7,10 +7,22 @@ import joblib
 import pandas as pd
 from create_synthetic_csv import DEPARTMENTS, generate
 from data_checks import inspect_data
-from triage import experiment, is_synthetic, split, synthetic, validate
+from triage import experiment, is_synthetic, read_csv, split, synthetic, validate
 
 
 class DataChecks(unittest.TestCase):
+    def test_slide_headers_and_semicolon_preserve_ids(self):
+        frame = synthetic()
+        frame.id = [f"{i:06d}" for i in range(len(frame))]
+        russian = frame.rename(columns={"id": "ID", "subject": "Тема", "text": "Текст",
+                                        "department": "Подразделение", "priority": "Приоритет"})
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "slide.csv"
+            russian.to_csv(path, sep=";", index=False, encoding="utf-8-sig")
+            loaded = read_csv(path, sep=";")
+            self.assertEqual(loaded.iloc[0]["ID"], "000000")
+            pd.testing.assert_frame_equal(validate(loaded), validate(frame))
+
     def test_generated_dataset(self):
         frame = generate()
         pd.testing.assert_frame_equal(frame, generate())
@@ -44,7 +56,7 @@ class DataChecks(unittest.TestCase):
     def test_synthetic_marker_prevents_real_acceptance(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "run"
-            experiment(synthetic(), out, demo=False)
+            experiment(synthetic(), out, demo=False, allow_final_test=True)
             info = joblib.load(out / "model.joblib")["info"]
             self.assertEqual(info["mode"], "SYNTHETIC")
             self.assertIsNone(info["acceptance"])

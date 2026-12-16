@@ -1,0 +1,4 @@
+id,input_changed,department,department_new,department_changed,priority,priority_new,priority_changed
+SYN-00009,True,Учебная доставка,Учебная доставка,False,стандартный,стандартный,False
+SYN-00010,True,Учебная оплата,Учебная оплата,False,стандартный,стандартный,False
+SYN-00025,True,Учебное качество,Учебное качество,False,высокий,высокий,False

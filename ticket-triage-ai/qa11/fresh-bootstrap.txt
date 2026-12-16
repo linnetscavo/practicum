@@ -1,0 +1,2 @@
+python run_demo.py --prepare-only
+Exit status 0. Fresh checkout without models/runs/processed data. Created synthetic-integrated-v1 models and preserved frozen split IDs.

@@ -1,0 +1,8 @@
+{
+  "kind": "local instructional reconstruction",
+  "human_review": "pending",
+  "remote_ci": "not_run",
+  "baseline": "72f7930582a38b2225dcc2cf1f6d594bc647a1dd",
+  "refactor": "b352145a4fa0c170cf8e3a09bc8dbcde8e72826a",
+  "regression": "4bc18f0332b3c55ae713a518f236f0069af4a1c8"
+}

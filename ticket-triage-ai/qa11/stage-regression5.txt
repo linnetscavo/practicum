@@ -1,0 +1,10 @@
+test_blank_subject (test_contract.Contract.test_blank_subject) ... ok
+test_blank_text (test_contract.Contract.test_blank_text) ... ok
+test_create (test_contract.Contract.test_create) ... ok
+test_operator_edit (test_contract.Contract.test_operator_edit) ... ok
+test_outer_spaces (test_contract.Contract.test_outer_spaces) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.098s
+
+OK

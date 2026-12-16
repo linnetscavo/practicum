@@ -6,7 +6,8 @@ import sqlite3
 from pathlib import Path
 
 import joblib
-from triage import TASKS
+import pandas as pd
+from triage import TASKS, texts
 
 
 def connect(path):
@@ -21,7 +22,7 @@ def connect(path):
 
 
 def recommend(db, bundle, model_hash, subject, body):
-    text = (subject.strip() + " " + body.strip()).strip()
+    text = texts(pd.DataFrame({"subject": [subject], "text": [body]})).iloc[0]
     if not text:
         raise ValueError("Введите тему или текст")
     proposal = {}
