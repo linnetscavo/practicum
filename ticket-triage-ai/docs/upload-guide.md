@@ -3,7 +3,7 @@
 
 ## Через сайт GitHub
 1. Распаковать ZIP средствами Windows.
-2. Открыть корень https://github.com/linnetscavo/-/tree/main. Загрузка начинается из корня репозитория, где уже видна ticket-triage-ai.
+2. Открыть корень https://github.com/linnetscavo/practicum/tree/main. Загрузка начинается из корня репозитория, где уже видна ticket-triage-ai.
 3. Add file → Upload files. Перетащить распакованную папку ticket-triage-ai целиком и дождаться списка загруженных файлов. Проверить путь ticket-triage-ai/README.md. Вложение ticket-triage-ai/ticket-triage-ai недопустимо.
 4. Выбрать Create a new branch и имя practicum-10-14, ввести Integrate ticket triage MVP and practicum evidence и сохранить Commit changes. Открыть Pull Request в main.
 5. Проверить скрытые файлы. Если .github не загрузилась, в корне ветки нажать Add file → Create new file, ввести .github/workflows/check.yml и вставить содержимое одноимённого файла архива. Так же обновить ticket-triage-ai/.gitignore из архива, если браузер его пропустил. Для каждого файла использовать ту же ветку.
