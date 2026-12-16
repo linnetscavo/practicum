@@ -45,7 +45,7 @@ class Smoke(unittest.TestCase):
         frame.loc[frame.id.isin(val.index), "text"] += " valsentinel"
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "run"
-            scores = experiment(frame, out, demo=True)
+            scores = experiment(frame, out, demo=True, allow_final_test=True)
             self.assertEqual(len(scores), 4)
             bundle = joblib.load(out / "model.joblib")
             self.assertIsNone(bundle["info"]["acceptance"])
